@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agency 2026 — Design Handoff Bundle</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  /* ========================================================================
+     Handoff doc chrome
+     ======================================================================== */
+  body { background: var(--bg-1); color: var(--fg-1); margin: 0; }
+
+  .handoff-shell {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  /* Sidebar */
+  .sb {
+    position: sticky; top: 0;
+    height: 100vh; overflow-y: auto;
+    background: var(--c-paper);
+    border-right: 1px solid var(--border-1);
+    padding: 24px 20px;
+    display: flex; flex-direction: column; gap: 24px;
+  }
+  .sb-mark { display: flex; align-items: center; gap: 10px; padding-bottom: 16px; border-bottom: 1px solid var(--border-1); }
+  .sb-mark svg { width: 28px; height: 28px; }
+  .sb-mark .meta { display: flex; flex-direction: column; line-height: 1.1; }
+  .sb-mark .meta strong { font-weight: 700; letter-spacing: -0.02em; }
+  .sb-mark .meta span { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-3); margin-top: 2px; }
+
+  .sb-section .eyebrow { color: var(--fg-3); margin-bottom: 8px; }
+  .sb-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 2px; }
+  .sb-list a {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 8px; margin: 0 -8px;
+    border: none; border-radius: var(--radius-sm);
+    font-size: 13px; color: var(--fg-1);
+    transition: background var(--dur-1) var(--ease-civic);
+  }
+  .sb-list a:hover { background: var(--bg-2); border: none; }
+  .sb-list a.is-active { background: var(--c-ink); color: var(--fg-on-ink); }
+  .sb-list a .ix { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.04em; opacity: 0.6; }
+
+  /* Main */
+  main { padding: 56px 64px 120px; max-width: 1280px; }
+  section { padding: 64px 0; border-top: 1px solid var(--border-1); }
+  section:first-child { border-top: none; padding-top: 0; }
+  section > .sec-eyebrow { display: flex; align-items: baseline; gap: 12px; margin-bottom: 24px; }
+  section > .sec-eyebrow .num { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; color: var(--c-maple); }
+  section > .sec-eyebrow .lbl { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; color: var(--fg-2); text-transform: uppercase; }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    padding: 96px 0 64px;
+    overflow: hidden;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    gap: 48px;
+    align-items: end;
+  }
+  .hero h1 { margin: 16px 0 0; font-size: clamp(3rem, 6vw, 5.5rem); }
+  .hero .meta-row {
+    margin-top: 32px;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    border-top: 1px solid var(--border-1);
+    border-bottom: 1px solid var(--border-1);
+    padding: 20px 0;
+  }
+  .hero .meta-row > div .eyebrow { margin-bottom: 4px; }
+  .hero .meta-row > div .val { font-family: var(--font-mono); font-size: 14px; color: var(--fg-1); }
+  .hero-bg { position: absolute; inset: 0; opacity: 0.5; pointer-events: none; }
+
+  /* Source-of-truth links */
+  .sot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .sot {
+    display: block; padding: 24px;
+    border: 1px solid var(--border-1);
+    border-radius: var(--radius-md);
+    background: var(--c-paper);
+    transition: border-color var(--dur-1) var(--ease-civic), background var(--dur-1) var(--ease-civic);
+  }
+  .sot:hover { border-color: var(--fg-1); background: var(--bg-2); }
+  .sot .lbl { display: flex; align-items: center; justify-content: space-between; }
+  .sot .lbl .eyebrow { color: var(--fg-3); margin: 0; }
+  .sot .lbl .arrow { font-family: var(--font-mono); color: var(--fg-2); }
+  .sot h4 { margin: 8px 0 4px; }
+  .sot p { font-size: 13px; color: var(--fg-2); margin: 0; }
+  .sot .url { font-family: var(--font-mono); font-size: 11px; color: var(--c-maple); margin-top: 12px; display: block; word-break: break-all; }
+
+  /* Token tables */
+  .tk-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .tk-card {
+    border: 1px solid var(--border-1);
+    border-radius: var(--radius-md);
+    background: var(--c-paper);
+    padding: 24px;
+  }
+  .tk-card h3 { margin: 0 0 4px; }
+  .tk-card .desc { color: var(--fg-2); font-size: 13px; margin: 0 0 16px; }
+
+  .tk-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .tk-table th { text-align: left; padding: 8px 0; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-3); border-bottom: 1px solid var(--border-1); font-weight: 500; }
+  .tk-table td { padding: 10px 0; border-bottom: 1px solid var(--border-1); vertical-align: middle; }
+  .tk-table tr:last-child td { border-bottom: none; }
+  .tk-table .name { font-family: var(--font-mono); color: var(--fg-1); font-size: 12px; }
+  .tk-table .val { font-family: var(--font-mono); color: var(--fg-2); font-size: 12px; }
+
+  .swatch { width: 24px; height: 24px; border-radius: var(--radius-sm); border: 1px solid var(--border-1); display: inline-block; vertical-align: middle; }
+
+  /* Spacing visual */
+  .spacing-list { display: flex; flex-direction: column; gap: 8px; }
+  .spacing-row { display: grid; grid-template-columns: 60px 80px 1fr; align-items: center; gap: 16px; padding: 4px 0; }
+  .spacing-bar { height: 12px; background: var(--c-ink); border-radius: 1px; }
+
+  /* Radius visual */
+  .radius-row { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--border-1); }
+  .radius-row:last-child { border-bottom: none; }
+  .radius-box { width: 56px; height: 56px; background: var(--bg-3); border: 1px solid var(--border-1); }
+
+  /* Type specimens */
+  .type-spec { display: grid; grid-template-columns: 120px 1fr; gap: 24px; padding: 16px 0; border-top: 1px solid var(--border-1); align-items: baseline; }
+  .type-spec:first-child { border-top: none; }
+  .type-spec .meta { font-family: var(--font-mono); font-size: 11px; color: var(--fg-3); letter-spacing: 0.04em; }
+  .type-spec .meta .name { color: var(--fg-1); font-weight: 500; display: block; margin-bottom: 4px; }
+  .type-spec .sample { color: var(--fg-1); }
+
+  /* Asset gallery */
+  .asset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .asset {
+    border: 1px solid var(--border-1);
+    border-radius: var(--radius-md);
+    background: var(--c-paper);
+    padding: 24px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    aspect-ratio: 1;
+    position: relative;
+  }
+  .asset .preview { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; max-height: 80px; }
+  .asset .preview svg { max-width: 80%; max-height: 60px; }
+  .asset .name { font-family: var(--font-mono); font-size: 11px; color: var(--fg-2); margin-top: 12px; }
+  .asset .dl { position: absolute; top: 8px; right: 8px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; color: var(--fg-3); padding: 2px 6px; border: 1px solid var(--border-1); border-radius: var(--radius-sm); }
+  .asset:hover .dl { color: var(--c-maple); border-color: var(--c-maple); }
+
+  /* a11y rules */
+  .rules-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .rule {
+    border: 1px solid var(--border-1);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    background: var(--c-paper);
+  }
+  .rule h4 { margin: 0 0 8px; }
+  .rule .num { font-family: var(--font-mono); font-size: 32px; font-weight: 500; color: var(--c-maple); line-height: 1; margin-bottom: 12px; }
+  .rule p { font-size: 13px; color: var(--fg-2); margin: 0; }
+
+  /* Brand rules */
+  .brule-row {
+    display: grid; grid-template-columns: 200px 1fr; gap: 32px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--border-1);
+  }
+  .brule-row:last-child { border-bottom: none; }
+  .brule-row > .key { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; color: var(--fg-2); }
+  .brule-row > .val p { margin: 0 0 8px; }
+  .brule-row > .val p:last-child { margin: 0; }
+
+  /* Download bar */
+  .download {
+    margin-top: 32px;
+    display: flex;
+    align-items: center; justify-content: space-between;
+    padding: 20px 24px;
+    background: var(--c-ink);
+    color: var(--fg-on-ink);
+    border-radius: var(--radius-md);
+  }
+  .download .meta { display: flex; flex-direction: column; gap: 4px; }
+  .download .meta .eyebrow { color: var(--c-mist-d); }
+  .download .meta strong { font-weight: 600; }
+  .download .actions { display: flex; gap: 8px; }
+  .download a {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 18px;
+    background: var(--c-maple); color: #fff;
+    border: none; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 500;
+    transition: background var(--dur-1) var(--ease-civic);
+  }
+  .download a:hover { background: var(--c-maple-d); border: none; }
+  .download a.ghost { background: transparent; color: var(--fg-on-ink); border: 1px solid var(--c-mist-d); }
+  .download a.ghost:hover { background: rgba(244,241,234,0.08); }
+
+  /* Components grid */
+  .cmp-grid { display: flex; flex-direction: column; gap: 16px; }
+
+  @keyframes a26-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  .a26-btn {
+    border-style: solid; border-width: 1px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-sans); font-weight: 500; line-height: 1;
+    letter-spacing: -0.005em;
+    cursor: pointer;
+    transition: background var(--dur-1) var(--ease-civic), transform var(--dur-1) var(--ease-civic);
+  }
+  .a26-btn:not(:disabled):hover { background: var(--hov) !important; }
+  .a26-btn:disabled { cursor: not-allowed; }
+  .a26-btn:active:not(:disabled) { transform: translateY(1px); }
+
+  /* Anchor offset */
+  section[id] { scroll-margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="handoff-shell">
+  <!-- Sidebar -->
+  <aside class="sb">
+    <a class="sb-mark" href="#top" style="border:none;">
+      <svg viewBox="0 0 64 64" fill="none">
+        <g stroke="#0E1116" stroke-width="2.5" stroke-linecap="round">
+          <line x1="14" y1="14" x2="32" y2="24"></line>
+          <line x1="50" y1="14" x2="32" y2="24"></line>
+          <line x1="32" y1="24" x2="20" y2="42"></line>
+          <line x1="32" y1="24" x2="44" y2="42"></line>
+          <line x1="20" y1="42" x2="32" y2="52"></line>
+          <line x1="44" y1="42" x2="32" y2="52"></line>
+          <line x1="20" y1="42" x2="44" y2="42"></line>
+        </g>
+        <g fill="#0E1116">
+          <circle cx="14" cy="14" r="3"></circle>
+          <circle cx="50" cy="14" r="3"></circle>
+          <circle cx="20" cy="42" r="3"></circle>
+          <circle cx="44" cy="42" r="3"></circle>
+          <circle cx="32" cy="52" r="3"></circle>
+        </g>
+        <circle cx="32" cy="24" r="4" fill="#C8102E"></circle>
+      </svg>
+      <span class="meta">
+        <strong>Agency / 2026</strong>
+        <span>Handoff · v1.0</span>
+      </span>
+    </a>
+
+    <div class="sb-section">
+      <div class="eyebrow">Bundle</div>
+      <ul class="sb-list">
+        <li><a href="#sources"><span>Sources of truth</span><span class="ix">01</span></a></li>
+        <li><a href="#tokens"><span>Design tokens</span><span class="ix">02</span></a></li>
+        <li><a href="#components"><span>Component mapping</span><span class="ix">03</span></a></li>
+        <li><a href="#assets"><span>Asset inventory</span><span class="ix">04</span></a></li>
+        <li><a href="#a11y"><span>Interaction & a11y</span><span class="ix">05</span></a></li>
+        <li><a href="#brand"><span>Brand rules</span><span class="ix">06</span></a></li>
+      </ul>
+    </div>
+
+    <div class="sb-section">
+      <div class="eyebrow">Components</div>
+      <ul class="sb-list" id="cmp-nav"></ul>
+    </div>
+
+    <div class="sb-section" style="margin-top: auto;">
+      <div class="eyebrow">Stack</div>
+      <p class="caption" style="color: var(--fg-2); margin: 0;">HeroUI + Tailwind<br>React 18 · Inter · JetBrains Mono</p>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero" style="border: none; padding-top: 32px;">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow" style="display: inline-flex; align-items: center; gap: 8px;">
+            <span style="width: 6px; height: 6px; background: var(--c-maple); border-radius: 3px; display: inline-block;"></span>
+            Design handoff bundle · for engineering
+          </div>
+          <h1>Everything you need to ship Agency&nbsp;2026 in HeroUI.</h1>
+          <p class="p-lg" style="margin-top: 16px; max-width: 60ch; color: var(--fg-2);">
+            Tokens, component mapping, assets, a11y rules, and brand voice — wired for HeroUI + Tailwind. Live previews, copy-paste props, downloadable tokens.json. No Figma round-trips required.
+          </p>
+        </div>
+        <div>
+          <div class="tk-card" style="background: var(--c-ink); color: var(--fg-on-ink); border: none;">
+            <div class="eyebrow" style="color: var(--c-mist-d); margin-bottom: 12px;">Minimum to start</div>
+            <ol style="margin: 0; padding-left: 20px; line-height: 1.8; font-size: 14px;">
+              <li>Drop <code style="background: rgba(244,241,234,0.1); color: var(--c-mist); padding: 1px 6px; border-radius: 2px;">tokens.json</code> into your theme pipeline.</li>
+              <li>Import Inter + JetBrains Mono (Google Fonts).</li>
+              <li>Configure HeroUI primary = <code style="background: rgba(244,241,234,0.1); color: var(--c-mist); padding: 1px 6px; border-radius: 2px;">#C8102E</code>.</li>
+              <li>Pull SVGs from <code style="background: rgba(244,241,234,0.1); color: var(--c-mist); padding: 1px 6px; border-radius: 2px;">/assets</code>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <div class="meta-row">
+        <div><div class="eyebrow">Version</div><div class="val">v1.0.0</div></div>
+        <div><div class="eyebrow">Updated</div><div class="val">APR 28, 2026</div></div>
+        <div><div class="eyebrow">Owner</div><div class="val">Design · Agency 2026</div></div>
+        <div><div class="eyebrow">Status</div><div class="val" style="color: var(--c-signal);">● Ready to integrate</div></div>
+      </div>
+    </section>
+
+    <!-- 01 Sources of truth -->
+    <section id="sources">
+      <div class="sec-eyebrow"><span class="num">01</span><span class="lbl">Sources of truth</span></div>
+      <h2 style="max-width: 24ch; margin-bottom: 16px;">Where the canonical bits live.</h2>
+      <p class="p" style="max-width: 60ch; color: var(--fg-2); margin-bottom: 32px;">
+        These are the only places that should ever overrule what's in this doc. If a token here disagrees with Figma, Figma wins — open an issue and we'll re-export.
+      </p>
+      <div class="sot-grid">
+        <a class="sot" href="#" onclick="return false">
+          <div class="lbl"><span class="eyebrow">Figma</span><span class="arrow">↗</span></div>
+          <h4>Marketing site + Fusion app</h4>
+          <p>Master file. Pages: Foundations, Components, Marketing, Fusion, Slides.</p>
+          <span class="url">figma.com/file/agency2026-design</span>
+        </a>
+        <a class="sot" href="#" onclick="return false">
+          <div class="lbl"><span class="eyebrow">Storybook</span><span class="arrow">↗</span></div>
+          <h4>Live component reference</h4>
+          <p>Every HeroUI component with our themed args. Source of truth for behavior.</p>
+          <span class="url">storybook.agency2026.ca</span>
+        </a>
+        <a class="sot" href="#" onclick="return false">
+          <div class="lbl"><span class="eyebrow">GitHub</span><span class="arrow">↗</span></div>
+          <h4>Design system repo</h4>
+          <p>Tokens (Style Dictionary), Tailwind theme extension, HeroUI provider config.</p>
+          <span class="url">github.com/agency2026/design-system</span>
+        </a>
+      </div>
+      <div class="download">
+        <div class="meta">
+          <span class="eyebrow">Access</span>
+          <strong>All three are gated behind the agency2026.ca SSO.</strong>
+        </div>
+        <div class="actions">
+          <a href="#" onclick="return false">Request access →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 Tokens -->
+    <section id="tokens">
+      <div class="sec-eyebrow"><span class="num">02</span><span class="lbl">Design tokens</span></div>
+      <h2 style="max-width: 24ch; margin-bottom: 16px;">Tokens, exported in W3C Design Tokens format.</h2>
+      <p class="p" style="max-width: 60ch; color: var(--fg-2); margin-bottom: 32px;">
+        Run through Style Dictionary to emit CSS variables, Tailwind theme, or iOS/Android. Reference values are below. The full source is in <code>tokens.json</code>.
+      </p>
+
+      <!-- Color -->
+      <div class="tk-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 16px;">
+        <div class="tk-card" style="grid-column: 1 / -1;">
+          <h3>Color · brand</h3>
+          <p class="desc">Civic palette. Maple is reserved for primary CTAs and the brand mark only — never as a fill for large areas.</p>
+          <table class="tk-table" id="color-brand"></table>
+        </div>
+      </div>
+
+      <div class="tk-grid" style="margin-bottom: 16px;">
+        <div class="tk-card">
+          <h3>Color · foreground</h3>
+          <p class="desc">Functional text colors on Paper.</p>
+          <table class="tk-table" id="color-fg"></table>
+        </div>
+        <div class="tk-card">
+          <h3>Color · background</h3>
+          <p class="desc">Surfaces. Paper is default — never pure white.</p>
+          <table class="tk-table" id="color-bg"></table>
+        </div>
+      </div>
+
+      <div class="tk-grid" style="margin-bottom: 16px;">
+        <div class="tk-card">
+          <h3>Color · border</h3>
+          <p class="desc">Hairlines define structure. Shadows are avoided.</p>
+          <table class="tk-table" id="color-border"></table>
+        </div>
+        <div class="tk-card">
+          <h3>Spacing</h3>
+          <p class="desc">4px base scale. 96–128px outer padding on desktop.</p>
+          <div class="spacing-list" id="spacing-list"></div>
+        </div>
+      </div>
+
+      <!-- Type -->
+      <div class="tk-card" style="margin-bottom: 16px;">
+        <h3>Typography</h3>
+        <p class="desc">Inter for everything legible. JetBrains Mono for IDs, eyebrows, agent traces, code.</p>
+        <div id="type-specimens"></div>
+      </div>
+
+      <div class="tk-grid" style="margin-bottom: 16px;">
+        <div class="tk-card">
+          <h3>Radii</h3>
+          <p class="desc">Tight, rectilinear. Hard cap at 8px. No pill buttons.</p>
+          <div id="radius-list"></div>
+        </div>
+        <div class="tk-card">
+          <h3>Shadows</h3>
+          <p class="desc">Avoided in flat layouts. Only floating UI gets <code>shadow-1</code>.</p>
+          <table class="tk-table" id="shadow-list"></table>
+          <div style="margin-top: 16px; display: flex; gap: 16px;">
+            <div style="flex: 1; padding: 24px; background: var(--c-paper); border-radius: var(--radius-md); box-shadow: var(--shadow-1); text-align: center; font-family: var(--font-mono); font-size: 11px;">shadow-1</div>
+            <div style="flex: 1; padding: 24px; background: var(--c-paper); border-radius: var(--radius-md); box-shadow: var(--shadow-menu); text-align: center; font-family: var(--font-mono); font-size: 11px;">shadow-menu</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tk-grid">
+        <div class="tk-card">
+          <h3>Motion</h3>
+          <p class="desc">Civic ease — quick start, gentle settle. No spring overshoots.</p>
+          <table class="tk-table" id="motion-list"></table>
+        </div>
+        <div class="tk-card">
+          <h3>z-index + breakpoints</h3>
+          <p class="desc">Layer scale (steps of 100). Two app widths: 1200px marketing, 1440px Fusion.</p>
+          <table class="tk-table" id="z-bp-list"></table>
+        </div>
+      </div>
+
+      <div class="download">
+        <div class="meta">
+          <span class="eyebrow">Tokens · v1.0.0</span>
+          <strong>tokens.json — W3C Design Tokens schema, 124 tokens</strong>
+        </div>
+        <div class="actions">
+          <a href="tokens.json" download>↓ Download tokens.json</a>
+          <a class="ghost" href="tokens.json" target="_blank">Inspect →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 Components -->
+    <section id="components">
+      <div class="sec-eyebrow"><span class="num">03</span><span class="lbl">Component mapping</span></div>
+      <h2 style="max-width: 24ch; margin-bottom: 16px;">Twelve components, mapped to HeroUI props.</h2>
+      <p class="p" style="max-width: 60ch; color: var(--fg-2); margin-bottom: 32px;">
+        Each card is interactive — flip the props to see live results. Copy the HeroUI snippet straight into your TSX, copy the Tailwind class string into your style overrides.
+      </p>
+      <div id="components-root" class="cmp-grid"></div>
+    </section>
+
+    <!-- 04 Assets -->
+    <section id="assets">
+      <div class="sec-eyebrow"><span class="num">04</span><span class="lbl">Asset inventory</span></div>
+      <h2 style="max-width: 24ch; margin-bottom: 16px;">Brand marks, motifs, fonts.</h2>
+      <p class="p" style="max-width: 60ch; color: var(--fg-2); margin-bottom: 24px;">
+        SVGs only for marks and icons. WOFF2 fonts via Google Fonts (Inter + JetBrains Mono). No raster brand assets — if you need a logo for a raster context, ask design.
+      </p>
+
+      <h4 style="margin: 32px 0 16px;">Marks</h4>
+      <div class="asset-grid" id="asset-grid"></div>
+
+      <h4 style="margin: 40px 0 16px;">Fonts</h4>
+      <div class="tk-grid">
+        <div class="tk-card">
+          <h3>Inter</h3>
+          <p class="desc">Variable font, weights 400–800. Loaded via Google Fonts.</p>
+          <p style="font-family: var(--font-sans); font-size: 56px; font-weight: 700; letter-spacing: -0.025em; line-height: 1; margin: 16px 0;">Aa Bb Cc</p>
+          <code style="display: block; font-size: 11px; padding: 8px; background: var(--bg-3);">family=Inter:wght@400;500;600;700;800</code>
+        </div>
+        <div class="tk-card">
+          <h3>JetBrains Mono</h3>
+          <p class="desc">Weights 400, 500, 700. Loaded via Google Fonts.</p>
+          <p style="font-family: var(--font-mono); font-size: 56px; font-weight: 500; line-height: 1; margin: 16px 0;">Aa Bb Cc</p>
+          <code style="display: block; font-size: 11px; padding: 8px; background: var(--bg-3);">family=JetBrains+Mono:wght@400;500;700</code>
+        </div>
+      </div>
+
+      <h4 style="margin: 40px 0 16px;">Icons</h4>
+      <div class="tk-card">
+        <p class="p-sm" style="margin: 0 0 16px;"><strong>Lucide</strong> — outline, 1.5px stroke. Sizes: 16px (inline), 20px (default), 24px (headers). Inherits <code>currentColor</code>.</p>
+        <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: center;">
+          <span class="caption" style="font-family: var(--font-mono); color: var(--fg-3);">Recommended set:</span>
+          <code style="background: var(--bg-3); padding: 4px 8px; font-size: 12px;">network</code>
+          <code style="background: var(--bg-3); padding: 4px 8px; font-size: 12px;">arrow-right</code>
+          <code style="background: var(--bg-3); padding: 4px 8px; font-size: 12px;">circle-dot</code>
+          <code style="background: var(--bg-3); padding: 4px 8px; font-size: 12px;">file-text</code>
+          <code style="background: var(--bg-3); padding: 4px 8px; font-size: 12px;">building-2</code>
+          <code style="background: var(--bg-3); padding: 4px 8px; font-size: 12px;">users</code>
+          <code style="background: var(--bg-3); padding: 4px 8px; font-size: 12px;">terminal</code>
+          <code style="background: var(--bg-3); padding: 4px 8px; font-size: 12px;">external-link</code>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 a11y -->
+    <section id="a11y">
+      <div class="sec-eyebrow"><span class="num">05</span><span class="lbl">Interaction &amp; accessibility</span></div>
+      <h2 style="max-width: 24ch; margin-bottom: 16px;">Non-negotiable contracts.</h2>
+      <p class="p" style="max-width: 60ch; color: var(--fg-2); margin-bottom: 32px;">
+        We're shipping into a federal-adjacent context. WCAG AA is a floor, not a ceiling.
+      </p>
+
+      <div class="rules-grid">
+        <div class="rule">
+          <div class="num">4.5:1</div>
+          <h4>Body text contrast</h4>
+          <p>All body and UI text against its background. Verified for fg-1, fg-2, fg-3 against bg-1, bg-2, bg-3.</p>
+        </div>
+        <div class="rule">
+          <div class="num">3:1</div>
+          <h4>Large text + interactive borders</h4>
+          <p>≥18pt text, button borders, focus rings. Maple on Paper passes. Slate@18% does not — never use as the only signal.</p>
+        </div>
+        <div class="rule">
+          <div class="num">1.5px</div>
+          <h4>Focus ring</h4>
+          <p>Maple, 2px offset, never removed. Use <code>:focus-visible</code> so it's keyboard-only. Buttons retain their own background.</p>
+        </div>
+        <div class="rule">
+          <div class="num">44px</div>
+          <h4>Minimum touch target</h4>
+          <p>All interactive elements on touch devices. Use padding to reach 44px when the visual size is smaller.</p>
+        </div>
+      </div>
+
+      <div class="tk-card" style="margin-top: 16px;">
+        <h3>Keyboard expectations</h3>
+        <table class="tk-table">
+          <thead><tr><th>Component</th><th>Keys</th><th>Behavior</th></tr></thead>
+          <tbody>
+            <tr><td class="name">Modal</td><td class="val">Esc, Tab</td><td>Esc closes, Tab traps focus inside the modal, Shift+Tab loops backward.</td></tr>
+            <tr><td class="name">Tabs</td><td class="val">←/→, Home/End</td><td>Arrows move focus between tabs. Activation is automatic on focus (per HeroUI default).</td></tr>
+            <tr><td class="name">Select</td><td class="val">Space, ↑/↓, Enter, Esc</td><td>Space opens. Arrows move highlight. Enter selects. Esc closes without selecting.</td></tr>
+            <tr><td class="name">Table</td><td class="val">↑/↓, ←/→</td><td>Cell-level focus when sortable. Otherwise row-level Tab order.</td></tr>
+            <tr><td class="name">Toast</td><td class="val">Esc</td><td>Dismisses the most recent toast. Auto-dismiss is 6000ms; pauses on hover/focus.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tk-card" style="margin-top: 16px;">
+        <h3>Motion</h3>
+        <p class="desc">Durations: 150ms hover, 250ms state change, 400ms page-level. All transitions <strong>must</strong> respect <code>prefers-reduced-motion: reduce</code> — drop to 0ms or to a fade only.</p>
+      </div>
+    </section>
+
+    <!-- 06 Brand -->
+    <section id="brand">
+      <div class="sec-eyebrow"><span class="num">06</span><span class="lbl">Brand rules</span></div>
+      <h2 style="max-width: 24ch; margin-bottom: 16px;">The grammar of the brand.</h2>
+
+      <div class="brule-row">
+        <div class="key">Grid &amp; breakpoints</div>
+        <div class="val">
+          <p>12-column grid, 24px gutters. Marketing pages cap at <strong>1200px</strong>; the Fusion app caps at <strong>1440px</strong>.</p>
+          <p>Outer padding: 24px (sm), 48px (md), 96px (lg), 128px (xl).</p>
+        </div>
+      </div>
+      <div class="brule-row">
+        <div class="key">Elevation</div>
+        <div class="val">
+          <p>This is a flat system. Hairlines do the work shadows usually do.</p>
+          <p>Shadows are reserved for floating UI: dropdowns, command palette, modals, toasts. Cards never get shadows.</p>
+        </div>
+      </div>
+      <div class="brule-row">
+        <div class="key">Casing</div>
+        <div class="val">
+          <p>Sentence case for everything readable: headings, buttons, nav, body.</p>
+          <p>ALL CAPS only for eyebrows, dates, status pills — tracked +0.08em. No Title Case.</p>
+        </div>
+      </div>
+      <div class="brule-row">
+        <div class="key">Empty states</div>
+        <div class="val">
+          <p>Plain language. Tell the user what would be there and what to do.</p>
+          <p>✅ <em>"No teams have submitted yet. Submissions open at 16:00 ET."</em></p>
+          <p>❌ <em>"Nothing to see here!"</em> · ❌ <em>"Oops, looks like there's no data."</em></p>
+        </div>
+      </div>
+      <div class="brule-row">
+        <div class="key">Error states</div>
+        <div class="val">
+          <p>Maple foreground on Paper. Plain explanation, then the action.</p>
+          <p>✅ <em>"We couldn't reach the dataset. Retry, or check the data feed status."</em></p>
+          <p>❌ <em>"Something went wrong."</em> · ❌ <em>"Error 500: Internal Server Error"</em> (in user-facing copy).</p>
+        </div>
+      </div>
+      <div class="brule-row">
+        <div class="key">Voice — do</div>
+        <div class="val">
+          <p>Direct. Civic. Slightly defiant. <em>"You'll have eight hours, one challenge, and a room full of public servants who actually use what you build."</em></p>
+        </div>
+      </div>
+      <div class="brule-row">
+        <div class="key">Voice — don't</div>
+        <div class="val">
+          <p>No vendor-pitch ("unleash the power of"), no consultant-speak ("citizen-centric experiences"), no startup-bro ("hack the future").</p>
+          <p>No emoji. Use Lucide icons.</p>
+        </div>
+      </div>
+      <div class="brule-row">
+        <div class="key">FR-CA</div>
+        <div class="val">
+          <p>French is a first-class citizen. Mark is <strong>Agence&nbsp;2026</strong> in FR-CA. Do not let copy break — build with FR strings as the worst-case width.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Tweaks default block -->
+<script>
+  window.A26_TWEAKS_DEFAULTS = /*EDITMODE-BEGIN*/{
+    "theme": "light",
+    "accent": "#C8102E",
+    "density": "comfortable",
+    "fontSans": "Inter"
+  }/*EDITMODE-END*/;
+</script>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script src="components-data.js"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="components-render.jsx"></script>
+<script type="text/babel" src="playground.jsx"></script>
+<script type="text/babel" src="bootstrap.jsx"></script>
+</body>
+</html>

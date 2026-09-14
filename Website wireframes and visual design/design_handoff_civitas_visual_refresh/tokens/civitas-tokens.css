@@ -1,0 +1,74 @@
+/* Civitas Canada — proposed token updates for client/src/index.css
+   Drop-in replacement for the :root block + base layer. Dark theme unchanged except fonts. */
+@import url("https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
+
+:root {
+  /* grounds (three layers, always in this order: navy -> oxblood -> cream) */
+  --ground-navy: #0B1828;          /* page desk */
+  --ground-navy-2: #17304A;        /* raised navy sheet, primary */
+  --ground-oxblood: #7A1622;       /* second layer; gradient 100deg #5E1119 -> #7A1622 70% -> #86192A */
+  --ground-paper: #F4F0E8;         /* cream sheet */
+  --ground-paper-2: #EBE6DC;       /* darker cream sheet (method section) */
+  --surface-card: #FFFFFF;
+  --surface-sheet: #F7F5F0;        /* search sheet, buttons on dark */
+
+  /* ink */
+  --ink: #131F2F;
+  --ink-navy: #17304A;
+  --ink-body: #3E4757;             /* body copy on cream (was #545F73) */
+  --ink-muted: #545F73;            /* labels on cream */
+  --ink-faint: #8A93A3;            /* mono meta on cream */
+  --ink-on-dark: #F7F5F0;
+  --ink-on-dark-body: rgba(242,238,230,.82);
+  --ink-on-dark-muted: rgba(242,238,230,.6);
+
+  /* accent */
+  --record-red: #AF1D2B;           /* on cream */
+  --record-red-light: #E04A58;     /* on navy / oxblood */
+  --status-green: #34D399;
+
+  /* hairlines */
+  --hairline-dark: rgba(242,238,230,.12);
+  --hairline-paper: #E6E0D6;
+  --hairline-paper-2: #D4CCC3;
+
+  /* shape */
+  --radius: 4px;                   /* everything; sheets use 6px on their raised edge */
+  --radius-sheet: 6px;
+
+  /* depth (warm, long shadows; no blur-glass) */
+  --shadow-sheet: 0 -30px 80px rgba(0,0,0,.35);
+  --shadow-card-dark: 0 30px 60px rgba(23,48,74,.35);
+  --shadow-card-paper: 0 1px 0 #E6E0D6, 0 30px 60px rgba(23,48,74,.10);
+  --shadow-float: 0 50px 100px rgba(0,0,0,.5);
+  --shadow-button: 0 20px 40px rgba(0,0,0,.35);
+
+  /* type */
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* shadcn compatibility — keep existing names, remap values */
+  --background: #F4F0E8;
+  --foreground: #131F2F;
+  --card: #FFFFFF;
+  --primary: #17304A;
+  --primary-foreground: #F7F5F0;
+  --muted: #EBE6DC;
+  --muted-foreground: #545F73;
+  --accent: #AF1D2B;
+  --accent-foreground: #FFFFFF;
+  --border: #D4CCC3;
+  --input: #D4CCC3;
+  --ring: #AF1D2B;
+}
+
+/* paper grain: apply as background-image on every ground; alpha .05 on cream, .06 on navy, .07 on oxblood */
+.grain { background-image: url("../brand/grain.svg"); }
+
+/* kicker column label */
+.kicker { font: 700 10px/1.9 var(--font-body); letter-spacing: .2em; text-transform: uppercase; color: var(--record-red); }
+.kicker-on-dark { color: var(--record-red-light); }
+
+/* mono meta (sheet headers, edge index, ticker) */
+.meta { font: 500 10px/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; }
